@@ -1,11 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
+import { Suspense } from 'react';
+
 import * as styles from './styles';
 
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import iconv from 'iconv-lite';
+import Loading from '../../components/Loading';
 import SortButton from '../../components/SortButton';
 import Link from 'next/link';
 
@@ -119,14 +122,23 @@ async function fetchAllListings(): Promise<ListingData[]> {
   return allListings;
 }
 
+// loading.tsx 나 key 없는 Suspense 를 쓰면 Next.js 15.5 에서 정렬(?sortBy=)을 바꿔도 화면이 갱신되지 않는다
 export default async function GosiPage({
   searchParams,
 }: {
   searchParams: any;
 }) {
-  const allListings = await fetchAllListings();
-
   const { sortBy } = await searchParams;
+
+  return (
+    <Suspense key={sortBy ?? ''} fallback={<Loading />}>
+      <GosiList sortBy={sortBy} />
+    </Suspense>
+  );
+}
+
+async function GosiList({ sortBy }: { sortBy?: string }) {
+  const allListings = await fetchAllListings();
 
   if (sortBy === 'views') {
     allListings.sort((a, b) => {
