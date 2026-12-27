@@ -147,7 +147,11 @@ async function GosiList({ sortBy }: { sortBy?: string }) {
       return viewsB - viewsA;
     });
   } else if (sortBy === 'parsedPrice') {
-    allListings.sort((a, b) => b.parsedPrice - a.parsedPrice);
+    // '상담문의'처럼 가격이 글자인 매물은 NaN 이라 비교가 안 되므로 맨 뒤로 보낸다
+    const sortPrice = (price: number) => (Number.isNaN(price) ? -1 : price);
+    allListings.sort(
+      (a, b) => sortPrice(b.parsedPrice) - sortPrice(a.parsedPrice),
+    );
   }
 
   return (
@@ -194,7 +198,11 @@ async function GosiList({ sortBy }: { sortBy?: string }) {
               <td style={styles.cellStyle}>{listing.area}</td>
               <td style={styles.cellStyle}>{listing.roomCount}</td>
               <td style={styles.cellStyle}>{listing.totalPrice}</td>
-              <td style={styles.cellStyle}>{listing.parsedPrice}</td>
+              <td style={styles.cellStyle}>
+                {Number.isNaN(listing.parsedPrice)
+                  ? listing.totalPrice
+                  : listing.parsedPrice}
+              </td>
               <td style={styles.cellStyle}>{listing.date}</td>
               <td style={styles.cellStyle}>{listing.views}</td>
             </tr>
